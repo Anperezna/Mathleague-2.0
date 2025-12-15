@@ -33,7 +33,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="min-h-screen w-full bg-[url('/img/fondo.png')] bg-cover bg-center flex flex-col">
+    <div
+        class="min-h-screen w-full bg-[url('https://anperezna.tech/public/img/fondo.png')] bg-cover bg-center flex flex-col">
 
         <!-- NAVBAR -->
         <x-navbar bg_color="transparent" marginTop="mt-0" marginBottom="mb-0" />
@@ -54,7 +55,7 @@
                 </form>
             </div>
 
-            <h2 class="text-2xl font-bold mt-8 mb-4 text-white">Estadísticas</h2>
+            <h2 class="text-2xl font-bold mt-8 mb-4 text-black">Estadísticas</h2>
 
             <div class="flex gap-x-[5rem] justify-center">
                 @forelse($juegos as $juego)

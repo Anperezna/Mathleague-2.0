@@ -111,7 +111,7 @@ function generarOpcionesAleatorias(num, correcta) {
 function crearTarjetaDefensa(numero) {
     const div = document.createElement('div');
     div.className = 'relative cursor-pointer transform transition-all duration-300 hover:scale-110';
-    div.innerHTML = '<div class="relative flex items-center justify-center"><img src="/img/Defensa_MathMatch.png" alt="Defensa" class="w-32 h-auto drop-shadow-2xl"><div class="absolute inset-0 flex items-center justify-center"><span class="text-5xl font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">' + numero + '</span></div></div>';
+    div.innerHTML = '<div class="relative flex items-center justify-center"><img src="https://anperezna.tech/public/img/Defensa_MathMatch.png" alt="Defensa" class="w-32 h-auto drop-shadow-2xl"><div class="absolute inset-0 flex items-center justify-center"><span class="text-5xl font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">' + numero + '</span></div></div>';
     div.onclick = () => seleccionarOpcion(numero);
     return div;
 }
@@ -259,7 +259,10 @@ function resetToMenu() {
             document.getElementById('game-over-modal').classList.add('hidden');
             document.getElementById('gameScreen').classList.add('hidden');
             document.getElementById('menuScreen').classList.remove('hidden');
-            window.location.href = '/juegos';
+            console.log('Redirigiendo en 1 segundo...');
+            setTimeout(() => {
+                window.location.href = window.juegosUrl || '/juegos';
+            }, 1000);
         }
 
 // Reiniciar juego
@@ -289,7 +292,11 @@ function enviarDatosAlServidor() {
         id_juego: 3 
     };
 
-    fetch('/guardar-sesion', {
+    const url = window.guardarSesionUrl;
+    console.log('=== MATHMATCH - GUARDANDO SESIÓN ===');
+    console.log('URL:', url);
+    
+    fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

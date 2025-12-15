@@ -58,8 +58,8 @@
 
             <!-- ========== JUEGO ========== -->
             <div id="gameScreen" class="absolute inset-0 hidden">
-                <div
-                    class="fixed inset-0 w-screen h-screen bg-[url('/img/Campo_MathMatch.png')] bg-cover bg-center flex flex-col overflow-hidden">
+                <div class="fixed inset-0 w-screen h-screen bg-cover bg-center flex flex-col overflow-hidden"
+                    style="background-image: url('{{ asset('img/Campo_MathMatch.png') }}')">
                     <!-- Área de juego -->
                     <div id="game-container" class="flex-1 flex flex-col items-center justify-between p-8 relative">
                         <!-- Panel superior: Enunciado -->
@@ -99,7 +99,8 @@
 
                         <!-- Pantalla de Penalti -->
                         <div id="penalty-screen"
-                            class="hidden fixed inset-0 bg-[url('/img/porteria_mathmatch.png')] bg-cover bg-center flex items-center justify-center z-50">
+                            class="hidden fixed inset-0 bg-cover bg-center flex items-center justify-center z-50"
+                            style="background-image: url('{{ asset('img/porteria_mathmatch.png') }}')">
                             <div class="relative w-full h-full flex items-center justify-center">
                                 <!-- Portero -->
                                 <img id="goalkeeper" src="{{ asset('img/portero_mathmatch.png') }}" alt="Portero"
@@ -178,6 +179,8 @@
 
     <script>
         window.preguntas = @json($preguntas);
+        window.guardarSesionUrl = '{{ route('guardar.sesion') }}';
+        window.juegosUrl = '{{ route('juegos') }}';
     </script>
-    <script src="{{ asset('js/mathmatch.js') }}"></script>
+    <script src="{{ asset('js/mathmatch.js') }}?v={{ time() }}"></script>
 @endsection

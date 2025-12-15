@@ -45,4 +45,5 @@ Route::middleware(['auth'])->group(function () {
     })->name('about');
 
     Route::get('/ranking', [RankingController::class, 'index'])->name('ranking');
+    Route::get('/api/analytics-data', [RankingController::class, 'getAnalyticsData'])->name('analytics.data');
 });

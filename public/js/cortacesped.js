@@ -133,7 +133,8 @@ class CortacespedGame {
                     console.log('Imágenes cargadas');
                 }
             };
-            this.images[name].src = `/img/${name}.png`;
+            // Usar rutas desde window.imageRoutes si están disponibles
+            this.images[name].src = window.imageRoutes?.[name] || `/img/${name}.png`;
         });
     }
 
@@ -541,7 +542,12 @@ class CortacespedGame {
             id_juego: 2 // ID del juego Cortacesped (según tu base de datos)
         };
 
-        fetch('/guardar-sesion', {
+        const url = window.guardarSesionUrl;
+        console.log('=== CORTACESPED - GUARDANDO SESIÓN ===');
+        console.log('URL:', url);
+        console.log('Datos:', datosJuego);
+        
+        fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
