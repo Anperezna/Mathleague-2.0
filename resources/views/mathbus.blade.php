@@ -1,3 +1,34 @@
+{{--
+/**
+ * Vista: Juego MathBus
+ * 
+ * Interfaz del juego "El Autobús" donde los jugadores controlan un autobús
+ * para recoger las respuestas correctas a operaciones matemáticas.
+ * 
+ * Mecánicas del juego:
+ * - Control vertical del autobús con flechas ↑ ↓
+ * - Recoger respuestas correctas que se desplazan
+ * - Máximo 3 fallos permitidos
+ * - Dejar pasar una respuesta correcta también cuenta como fallo
+ * - Sistema de puntos por respuestas acertadas
+ * 
+ * Pantallas:
+ * - Menú inicial con instrucciones
+ * - Pantalla de juego con área dinámica
+ * - Modal de game over
+ * 
+ * @extends layouts.app
+ * @section content
+ * 
+ * @param Collection $preguntas Preguntas matemáticas del juego
+ * 
+ * @uses public/js/mathbus.js - Lógica del juego
+ * @uses PreguntasController::mathbus - Carga de preguntas
+ * 
+ * @author Math League Team
+ * @version 1.0.0
+ */
+--}}
 @extends('layouts.app')
 
 @section('content')
@@ -38,8 +69,8 @@
 
                     <div id="operationDisplay" class="text-2xl font-bold text-blue-700">
                         @if ($preguntas->count())
-                                <div>{{ $preguntas[0]->enunciado }}</div>
-                            @endif
+                            <div>{{ $preguntas[0]->enunciado }}</div>
+                        @endif
                     </div>
 
                     <div class="flex space-x-6 text-xl">
@@ -53,7 +84,8 @@
                 </div>
 
                 <!-- Área del juego -->
-                <div id="gameArea" class="relative h-[500px] bg-blue-200 overflow-hidden rounded-lg mt-4 bg-[url('/img/mathbus/fondo_mathbus.png')] bg-repeat-x">
+                <div id="gameArea"
+                    class="relative h-[500px] bg-blue-200 overflow-hidden rounded-lg mt-4 bg-[url('/img/mathbus/fondo_mathbus.png')] bg-repeat-x">
 
                     <!-- Bus -->
                     <div id="bus" class="absolute left-4 w-24" style="top:150px;">
@@ -71,7 +103,7 @@
 
                 <div class="bg-white p-6 rounded-xl text-center shadow-lg max-w-md">
                     <h2 class="text-2xl font-bold mb-4 text-gray-800">¡Fin del Juego!</h2>
-                    
+
                     <div class="space-y-3 mb-6 text-left">
                         <div class="flex justify-between items-center">
                             <span class="text-gray-600">Puntos:</span>
@@ -87,7 +119,7 @@
                         </div>
                     </div>
 
-                    <button onclick="window.location.href='/juegos'"
+                    <button onclick="game.cerrarJuego('{{ route('juegos') }}')"
                         class="px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 w-full">
                         Cerrar
                     </button>
@@ -100,6 +132,7 @@
 
     <script>
         window.preguntas = @json($preguntas);
+        window.guardarSesionUrl = '{{ route('guardar.sesion') }}';
     </script>
     <script src="{{ asset('js/mathbus.js') }}"></script>
 @endsection

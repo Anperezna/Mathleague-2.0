@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Juegos;
 use App\Models\Sesiones;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Juegos_Sesion;
 
 /**
  * Controlador para la gestión de juegos
@@ -38,20 +39,29 @@ class JuegosController extends Controller
             ['fondos' => 'mathbus.png', 'ruta' => 'mathbus', 'idJuego' => 1],
             ['fondos' => 'manolo.png', 'ruta' => 'cortacesped', 'idJuego' => 2],
             ['fondos' => 'mathmatch.png', 'ruta' => 'mathmatch', 'idJuego' => 3],
-
         ];
 
-        if (Auth::check()) {
-            $sesion = Sesiones::with('sesionesJuego')
-                ->where('id_usuario', Auth::id())
-                ->first();
+        // Solo buscar progreso si el usuario está autenticado
+        if (auth()->check()) {
+            $userId = auth()->id();
             
+            // Buscar SOLO la sesión del usuario actual
+            $sesion = Sesiones::where('id_usuario', $userId)->first();
+            
+            // Si el usuario NO tiene sesión, $juegosCompletados queda vacío
+            // Solo el juego 1 estará disponible
             if ($sesion) {
-                foreach ($sesion->sesionesJuego as $sj) {
-                    if ($sj->completado) {
-                        $juegosCompletados[] = $sj->id_juego;
-                    }
+                // Obtener SOLO las sesiones de juego completadas de ESTA sesión
+                $sesionesJuego = Juegos_Sesion::where('id_sesionCompleta', $sesion->id_sesion)
+                    ->where('completado', 1)
+                    ->get();
+                
+                // Agregar los IDs de juegos completados
+                foreach ($sesionesJuego as $sj) {
+                    $juegosCompletados[] = $sj->id_juego;
                 }
+                
+                \Log::info('Juegos completados para usuario ' . $userId . ': ' . json_encode($juegosCompletados));
             }
         }
 
@@ -63,21 +73,12 @@ class JuegosController extends Controller
      * 
      * Renderiza la vista del segundo juego de la plataforma.
      * Este juego se desbloquea al completar MathBus.
-     * Carga las preguntas y opciones desde la base de datos.
      * 
-     * @return \Illuminate\View\View Vista del juego cortacesped con preguntas
+     * @return \Illuminate\View\View Vista del juego cortacesped
      */
     public function cortacesped()
     {
-        // Traemos el juego Cortacesped con todas sus preguntas y opciones asociadas
-        $juego = \App\Models\Juegos::with(['preguntas' => function($query) {
-            $query->inRandomOrder();
-        }, 'preguntas.opciones'])->where('nombre', 'Cortacesped')->first();
-
-        $preguntas = $juego ? $juego->preguntas : collect();
-
-        // Retornamos la vista con las preguntas y opciones
-        return view('cortacesped', compact('preguntas'));
+        return view('cortacesped');
     }
 
     /**

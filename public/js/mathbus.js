@@ -9,7 +9,7 @@ const game = {
     ayuda: 0,
 
     busY: 150,
-    velocidad: 6,
+    velocidad: 4,
     puntos: 0,
     fallos: 0,
     maxfallos: 3,
@@ -122,7 +122,7 @@ const game = {
                 "absolute right-0 font-bold text-xl shadow-lg flex items-center justify-center";
             answer.style.width = "60px";
             answer.style.height = "60px";
-            answer.style.backgroundImage = "url('/img/mathbus/pelota.png')";
+            answer.style.backgroundImage = "url('https://anperezna.tech/public/img/mathbus/pelota.png')";
             answer.style.backgroundSize = "cover";
             answer.style.backgroundPosition = "center";
             answer.style.top = Math.floor(Math.random() * (this.gameArea.clientHeight - 60)) + "px";
@@ -219,8 +219,8 @@ const game = {
         // Guardar los datos finales en cookies
         this.guardarCookies("final", true, 1);
 
-        // Enviar los datos al servidor
-        this.enviarDatosAlServidor();
+        // Enviar los datos al servidor y guardar la promesa
+        this.sesionGuardada = this.enviarDatosAlServidor();
 
         // Actualizar el modal con la información final
         document.getElementById("finalPuntos").textContent = this.puntos;
@@ -230,6 +230,13 @@ const game = {
         // Mostrar el modal
         document.getElementById("gameOverModal").classList.remove("hidden");
         document.getElementById("gameOverModal").style.display = "flex";
+    },
+
+    cerrarJuego(url) {
+        console.log('Guardando sesión, redirigiendo en 1 segundo...');
+        setTimeout(() => {
+            window.location.href = url;
+        }, 1000);
     },
 
     enviarDatosAlServidor() {
@@ -243,7 +250,14 @@ const game = {
             id_juego: 1 // ID del juego Mathbus (según tu base de datos)
         };
 
-        fetch('/guardar-sesion', {
+        const url = window.guardarSesionUrl;
+        
+        console.log('=== DATOS A ENVIAR ===');
+        console.log('URL:', url);
+        console.log('CSRF Token:', csrfToken ? 'SÍ existe' : 'NO existe');
+        console.log('Datos:', datosJuego);
+        
+        return fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -251,12 +265,23 @@ const game = {
             },
             body: JSON.stringify(datosJuego)
         })
-        .then(response => response.json())
+        .then(response => {
+            console.log('=== RESPUESTA DEL SERVIDOR ===');
+            console.log('Status:', response.status);
+            console.log('OK:', response.ok);
+            if (!response.ok) {
+                return response.text().then(text => {
+                    console.error('Error response:', text);
+                    throw new Error('HTTP ' + response.status + ': ' + text);
+                });
+            }
+            return response.json();
+        })
         .then(data => {
-            console.log('Sesión guardada:', data);
+            console.log('✅ Sesión guardada exitosamente:', data);
         })
         .catch(error => {
-            console.error('Error al guardar la sesión:', error);
+            console.error('❌ Error al guardar la sesión:', error);
         });
     },
 
