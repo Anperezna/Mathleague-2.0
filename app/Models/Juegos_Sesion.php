@@ -37,6 +37,20 @@ class Juegos_Sesion extends Model
     public $timestamps = false;
     protected $fillable = ['id_juegos_sesion', 'numero_nivel', 'duracion_nivel', 'completado', 
     'errores_nivel', 'intentos_nivel', 'puntuacion', 'id_sesionCompleta', 'id_juego'];
+    
+    /**
+     * Conversión de tipos de atributos
+     * 
+     * @var array
+     */
+    protected $casts = [
+        'completado' => 'boolean',
+        'numero_nivel' => 'integer',
+        'duracion_nivel' => 'integer',
+        'errores_nivel' => 'integer',
+        'intentos_nivel' => 'integer',
+        'puntuacion' => 'integer',
+    ];
 
     /**
      * Obtiene el juego asociado a esta sesión

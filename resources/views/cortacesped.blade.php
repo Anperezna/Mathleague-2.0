@@ -28,23 +28,22 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <div class="w-full min-h-screen flex justify-center items-center bg-gradient-to-b from-green-100 to-green-300">
 
-        <div class="w-full h-screen relative">
+        <div class="w-full h-screen relative" style="background-image: url('{{ asset('img/Campo_MathMatch.png') }}'); background-size: cover; background-position: center;">
 
             <!-- ========== MENÚ ========== -->
-            <div id="menuScreen" class="absolute inset-0 flex flex-col justify-center items-center text-center space-y-6">
+            <div id="menuScreen" class="absolute inset-0 flex flex-col justify-center items-center text-center space-y-6" style="background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(2px);">
                 <img src="{{ asset('img/juegos/manolo.png') }}" class="w-72 rounded-lg shadow-lg">
 
-                <p class="text-lg">¡Ayuda a Paco a cortar el césped resolviendo operaciones matemáticas!</p>
+                <p class="text-lg text-white font-bold">¡Ayuda a Paco recogiendo los bidones con las respuestas correctas!</p>
 
                 <button onclick="iniciarJuego()"
                     class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow">
                     Iniciar Juego
                 </button>
 
-                <div class="text-gray-700 space-y-1">
+                <div class="text-white space-y-1">
                     <p>🎮 Usa las flechas ← → ↑ ↓ para mover a Paco</p>
-                    <p>🧮 Recoge el bidón con la respuesta correcta</p>
-                    <p>✂️ Corta todo el césped para ganar</p>
+                    <p>🧭 Recoge el bidón con la respuesta correcta</p>
                     <p>⏱️ Tienes 60 segundos</p>
                     <p>❌ Máximo 3 errores permitidos</p>
                     <p>🎯 Necesitas 6 aciertos para completar</p>
@@ -76,10 +75,6 @@
                             <span class="text-gray-600">Errores:</span>
                             <span id="final-errores" class="font-bold text-red-600">0/3</span>
                         </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">Césped Cortado:</span>
-                            <span id="final-cesped" class="font-bold text-green-600">0%</span>
-                        </div>
                     </div>
 
                     <div class="flex gap-3 justify-center">
@@ -98,23 +93,21 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/cortacesped.js') }}?v={{ time() }}"></script>
+    {{-- Script del juego --}}
+    <script src="{{ asset('js/cortacesped.js') }}"></script>
+    
     <script>
-        window.imageRoutes = {
-            'Campo_MathMatch': '{{ asset('img/Campo_MathMatch.png') }}',
-            'pacoderecho': '{{ asset('img/pacoderecho.png') }}',
-            'bidongasolina': '{{ asset('img/bidongasolina.png') }}',
-            'fondo': '{{ asset('img/fondo.png') }}'
-        };
+        window.preguntas = @json($preguntas);
         window.guardarSesionUrl = '{{ route('guardar.sesion') }}';
-
+        
+        // Funciones de control del juego
         function iniciarJuego() {
             document.getElementById('menuScreen').classList.add('hidden');
             document.getElementById('gameScreen').classList.remove('hidden');
-            // Crear la instancia del juego cuando se inicia
+            
             if (typeof CortacespedGame !== 'undefined') {
                 gameInstance = new CortacespedGame();
-                gameInstance.startGame();
+                gameInstance.iniciarJuego();
             }
         }
 
@@ -123,10 +116,7 @@
         }
 
         function volverMenu() {
-            console.log('Redirigiendo en 1 segundo...');
-            setTimeout(() => {
-                window.location.href = '{{ route('juegos') }}';
-            }, 1000);
+            window.location.href = '{{ route('juegos') }}';
         }
     </script>
 @endsection

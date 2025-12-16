@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\CortacespedController;
 use App\Http\Controllers\JuegosController;
 use App\Http\Controllers\JuegosSesionController;
 use App\Http\Controllers\LoginController;
@@ -28,11 +27,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/mathmatch', [PreguntasController::class, 'mathmatch'])->name('mathmatch');
 
-    Route::get('/cortacesped', [JuegosController::class, 'cortacesped'])->name('cortacesped');
-
-    // Rutas API para Cortacésped
-    Route::post('/api/cortacesped/guardar', [CortacespedController::class, 'guardarResultado'])->name('cortacesped.guardar');
-    Route::get('/api/cortacesped/ranking', [CortacespedController::class, 'obtenerRanking'])->name('cortacesped.ranking');
+    Route::get('/cortacesped', [PreguntasController::class, 'cortacesped'])->name('cortacesped');
 
     Route::get('/entrevista', [JuegosController::class, 'entrevista'])->name('entrevista');
 

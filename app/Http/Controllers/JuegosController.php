@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Juegos;
 use App\Models\Sesiones;
 use Illuminate\Http\Request;
-use App\Models\Juegos_Sesion;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Controlador para la gestión de juegos
@@ -39,29 +38,23 @@ class JuegosController extends Controller
             ['fondos' => 'mathbus.png', 'ruta' => 'mathbus', 'idJuego' => 1],
             ['fondos' => 'manolo.png', 'ruta' => 'cortacesped', 'idJuego' => 2],
             ['fondos' => 'mathmatch.png', 'ruta' => 'mathmatch', 'idJuego' => 3],
+
         ];
 
-        // Solo buscar progreso si el usuario está autenticado
-        if (auth()->check()) {
-            $userId = auth()->id();
+        if (Auth::check()) {
+            $sesion = Sesiones::with('sesionesJuego')
+                ->where('id_usuario', Auth::id())
+                ->first();
             
-            // Buscar SOLO la sesión del usuario actual
-            $sesion = Sesiones::where('id_usuario', $userId)->first();
-            
-            // Si el usuario NO tiene sesión, $juegosCompletados queda vacío
-            // Solo el juego 1 estará disponible
             if ($sesion) {
-                // Obtener SOLO las sesiones de juego completadas de ESTA sesión
-                $sesionesJuego = Juegos_Sesion::where('id_sesionCompleta', $sesion->id_sesion)
-                    ->where('completado', 1)
-                    ->get();
-                
-                // Agregar los IDs de juegos completados
-                foreach ($sesionesJuego as $sj) {
-                    $juegosCompletados[] = $sj->id_juego;
+                foreach ($sesion->sesionesJuego as $sj) {
+                    // Verificación explícita del campo completado (maneja tanto int como string)
+                    if ($sj->completado == 1 || $sj->completado === true) {
+                        $juegosCompletados[] = $sj->id_juego;
+                    }
                 }
-                
-                \Log::info('Juegos completados para usuario ' . $userId . ': ' . json_encode($juegosCompletados));
+                // Eliminar duplicados para evitar problemas
+                $juegosCompletados = array_unique($juegosCompletados);
             }
         }
 
@@ -69,12 +62,9 @@ class JuegosController extends Controller
     }
 
     /**
-     * Muestra la página del juego Cortacésped
+     * Muestra el juego Cortacésped
      * 
-     * Renderiza la vista del segundo juego de la plataforma.
-     * Este juego se desbloquea al completar MathBus.
-     * 
-     * @return \Illuminate\View\View Vista del juego cortacesped
+     * @return \Illuminate\View\View
      */
     public function cortacesped()
     {

@@ -128,4 +128,30 @@ class PreguntasController extends Controller
         // Retornamos la vista con las preguntas y opciones
         return view('mathmatch', compact('preguntas'));
     }
+
+    /**
+     * Carga y muestra el juego Cortacésped con sus preguntas
+     * 
+     * Recupera el juego Cortacesped de la base de datos junto con todas sus
+     * preguntas y opciones asociadas. Las preguntas se cargan en orden
+     * aleatorio para cada sesión de juego.
+     * 
+     * @return \Illuminate\View\View Vista cortacesped con las preguntas en formato JSON
+     * 
+     * @see \App\Models\Juegos
+     * @see \App\Models\Preguntas
+     * @see \App\Models\Opciones
+     */
+    public function cortacesped()
+    {
+        // Traemos el juego Cortacesped con todas sus preguntas y opciones asociadas
+        $juego = Juegos::with(['preguntas' => function($query) {
+            $query->inRandomOrder();
+        }, 'preguntas.opciones'])->where('nombre', 'Cortacesped')->first();
+
+        $preguntas = $juego ? $juego->preguntas : collect();
+
+        // Retornamos la vista con las preguntas y opciones
+        return view('cortacesped', compact('preguntas'));
+    }
 }
