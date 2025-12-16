@@ -195,6 +195,10 @@
         // Inyectar preguntas desde la base de datos
         window.preguntasDB = @json($preguntas);
     </script>
+    
+    {{-- Cargar módulos en orden: datos → lógica → integrador --}}
+    <script src="{{ asset('js/cortacesped-data.js') }}"></script>
+    <script src="{{ asset('js/cortacesped-game.js') }}"></script>
     <script src="{{ asset('js/cortacesped.js') }}"></script>
 </body>
 </html>

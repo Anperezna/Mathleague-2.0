@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Sesiones;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Controlador para la gestión de juegos
@@ -40,9 +41,9 @@ class JuegosController extends Controller
 
         ];
 
-        if (auth()->check()) {
+        if (Auth::check()) {
             $sesion = Sesiones::with('sesionesJuego')
-                ->where('id_usuario', auth()->id())
+                ->where('id_usuario', Auth::id())
                 ->first();
             
             if ($sesion) {
@@ -62,12 +63,21 @@ class JuegosController extends Controller
      * 
      * Renderiza la vista del segundo juego de la plataforma.
      * Este juego se desbloquea al completar MathBus.
+     * Carga las preguntas y opciones desde la base de datos.
      * 
-     * @return \Illuminate\View\View Vista del juego cortacesped
+     * @return \Illuminate\View\View Vista del juego cortacesped con preguntas
      */
     public function cortacesped()
     {
-        return view('cortacesped');
+        // Traemos el juego Cortacesped con todas sus preguntas y opciones asociadas
+        $juego = \App\Models\Juegos::with(['preguntas' => function($query) {
+            $query->inRandomOrder();
+        }, 'preguntas.opciones'])->where('nombre', 'Cortacesped')->first();
+
+        $preguntas = $juego ? $juego->preguntas : collect();
+
+        // Retornamos la vista con las preguntas y opciones
+        return view('cortacesped', compact('preguntas'));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Juegos_Sesion;
 use App\Models\Sesiones;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 
 /**
@@ -115,7 +116,8 @@ class JuegosSesionController extends Controller
             $completado = $request->puntos >= 10 ? 1 : 0;
         } elseif ($idJuego == 2) { // Cortacesped
             $numeroNivel = 2;
-            // Logica de juego completado de Cortacesped
+            // Completado cuando tiene 6 aciertos o más
+            $completado = ($request->aciertos ?? 0) >= 6 ? 1 : 0;
         } elseif ($idJuego == 3) { // Mathmatch
             $numeroNivel = 3;
             // Completado cuando se descomponen correctamente 5 números
@@ -127,7 +129,7 @@ class JuegosSesionController extends Controller
 
         // Obtener o crear una sesión completa para el usuario autenticado
         $sesion = Sesiones::firstOrCreate(
-            ['id_usuario' => auth()->id()],
+            ['id_usuario' => Auth::id()],
             [
                 'tiempo' => now(),
                 'duracion_sesion' => 0,
@@ -149,8 +151,8 @@ class JuegosSesionController extends Controller
                 'numero_nivel' => $numeroNivel,
                 'duracion_nivel' => $request->tiempo,
                 'completado' => $completado,
-                'errores_nivel' => $request->fallos,
-                'intentos_nivel' => $request->intentos ?? ($request->puntos + $request->fallos),
+                'errores_nivel' => $request->errores ?? $request->fallos ?? 0,
+                'intentos_nivel' => $request->intentos ?? ($request->puntos + ($request->errores ?? $request->fallos ?? 0)),
                 'puntuacion' => $request->puntos,
             ]
         );
